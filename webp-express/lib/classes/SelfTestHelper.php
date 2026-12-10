@@ -197,8 +197,25 @@ class SelfTestHelper
            $args['sslverify'] = false;
         }
 
-        $log[] = 'Request URL: ' . $requestUrl;
+        // Self-test host/port can now be overridden by setting an environment variable.
+        // Useful in certain setups.
+        $hostAndPort = getenv('WEBP_EXPRESS_SELF_TEST_HOST');
 
+        if ($hostAndPort !== false && $hostAndPort !== '') {
+            $log[] = 'WEBP_EXPRESS_SELF_TEST_HOST environment variable was set, so using that: ' . $hostAndPort;
+            $parsed = parse_url('http://' . $hostAndPort);
+
+            $host = $parsed['host'];
+            $port = isset($parsed['port']) ? $parsed['port'] : 80;
+            $log[] = 'host: ' . $host;
+            $log[] = 'port: ' . $port;
+
+            $requestUrl = URLUtils::replaceHostAndPort($requestUrl, $host, $port);
+        } else {
+            $log[] = 'PS: You can override the host/port that is used for self-test by setting environment variable WEBP_EXPRESS_SELF_TEST_HOST (syntax: host:port, e.g. "127.0.0.1:80")';
+        }
+
+        $log[] = 'Request URL: ' . $requestUrl;
         $results = [];
         $wpResult = wp_remote_get($requestUrl, $args);
         if (is_wp_error($wpResult)) {

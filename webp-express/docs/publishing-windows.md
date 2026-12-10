@@ -29,16 +29,19 @@ WELL - DON'T PUBLISH THAT, without publishing a new release. Wordfence will comp
 
 
 before rsync, do this:
-
-- Run `composer update` in plugin root (and remove unneeded files. Check development.md !)
-  1. `composer update`
-  2. `composer dump-autoload -o`
-  3.  
+- 
+- Update composer if packages have been updated
+  (1. `composer install --no-dev --optimize-autoloader` in order to NOT have dev packages)
+  2. `composer update --no-dev`
+  3. `composer dump-autoload -o`
+  4. Clean away some stuff
+  ```powershell
     rm -r vendor/rosell-dk/webp-convert/docs
     rm -r vendor/rosell-dk/webp-convert/src/Helpers/*.txt
     rm vendor/rosell-dk/dom-util-for-webp/phpstan.neon
     rm composer.lock
-    rmdir vendor/bin
+    rmdir -r vendor/bin
+  ```
 
 - Make sure you remembered to update version in:
   1. the *webp-express.php* file
@@ -62,7 +65,7 @@ And then:
 cd /var/www/we/svn
 svn up
 ```
-PS: On a new computer? - checkout first: `svn co http://plugins.svn.wordpress.org/webp-express/``
+PS: On a new computer? - checkout first: `svn co https://plugins.svn.wordpress.org/webp-express/`
 
 
 If you have deleted folders (check with rsync --dry-run), then do this:
@@ -73,29 +76,41 @@ svn ci -m 'deleted folder'
 ```
 (workflow cycle: http://svnbook.red-bean.com/en/1.7/svn.tour.cycle.html)
 
-Then time to rsync into trunk:
-dry-run first:
+
+Then time to robocopy into trunk:
+```powershell
+robocopy C:\code\webp-express C:\code\webp-express-svn-repo\webp-express\trunk /MIR /XD .svn .github .git /XF composer.lock .gitignore wrangler.jsonc
 ```
-cd /var/www/we/svn
-rsync -avh --dry-run --exclude '.git' --exclude '.github' --exclude='composer.lock' --exclude='scripts' --exclude='vendor/rosell-dk/webp-convert/.git' --exclude='vendor/rosell-dk/webp-convert/.git' --exclude='.gitignore' ~/github/webp-express/ /var/www/we/svn/trunk/  --delete
-```
+
+PS: add "\L" to the robocopy command for dry-run
+
+
+/MIR mirrors the folder, including deletions (like --delete).
+/XD .svn matters: it stops robocopy from purging SVN's metadata folder in the destination.
+Names in /XD and /XF match at any depth, like rsync excludes, so .git also covers vendor/rosell-dk/webp-convert/.git. 
+The same goes for scripts, which would also exclude a scripts folder inside vendor.
+Robocopy exit codes 0 to 7 mean success, so don't be alarmed by a nonzero code.
+
 
 **It should NOT contain a long list of files! (unless you have run phpreplace)**
 
-*- and then WITHOUT "--dry-run" (remove "--dry-run" from above, and run)*
 
 
-## TESTING
+## TESTING locally
+
+
+## TESTING zip
 
 1. Create a zip
-   - Select all the files in trunk (not the trunk dir itself)
-   - Save it to /var/www/we/pre-releases/version-number/webp-express.zip
-2. Upload the zip to the LiteSpeed test site and test
-   - Login to https://betasite.com.br/rosell/wp-admin/plugins.php
+   - Rename the "trunk" folder temporarily to "webp-express" and zip it
+   - Rename back to "trunk"
+   - Move the zip to:
+     Linux: /var/www/we/pre-releases/version-number/webp-express.zip
+     Windows: C:\code\webp-express-svn-repo\pre-releases\webp-express[version-number].zip
+2. Check the zip on local WebP Express docker projects
    - Go to Plugins | Add new and click the "Upload Plugin button"
 3. Upload the zip to other sites and test
    - https://lutzenmanagement.dk/wp-admin/plugin-install.php
-   - http://mystress.dk/wp-admin/plugin-install.php
    - fabeldyr.dk
    ... etc
 
@@ -110,15 +125,25 @@ svn status | grep '^!'        (to see if any files have been deleted)
 svn status | grep '^!' | awk '{print $2}' | xargs svn delete --force          (this will delete locally deleted files in the repository as well - see https://stackoverflow.com/questions/4608798/how-to-remove-all-deleted-files-from-repository/33139931)
 ```
 
+delete like this:
+svn delete trunk\vendor\rosell-dk\htaccess-capability-tester\.github
+
+Windows oneline for telling svn to commit the deletions
+```powershell
+svn status | Where-Object { $_ -match '^!' } | ForEach-Object { svn delete ($_ -replace '^!\s+','') }
+```
+
+svn stat should show "D" rather than "!" next to deleted folders and files
+
 Then add a new tag
 ```
-cd svn
-svn cp trunk tags/0.25.15       (this will copy trunk into a new tag)
+cd svn-repo (/webp-express)
+svn cp trunk tags/0.25.17       (this will copy trunk into a new tag)
 ```
 
 And commit!
 ```
-svn ci -m '0.25.15'
+svn ci -m '0.25.17'
 ```
 
 
