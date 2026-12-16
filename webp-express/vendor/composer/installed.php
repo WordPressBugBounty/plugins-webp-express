@@ -3,7 +3,7 @@
         'name' => 'rosell-dk/webp-express',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'e849e57891da4e52624a8b5347a0a31762647e27',
+        'reference' => 'c464d8158ae7d6fcdbd64e720702f7bac30a5a0f',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'composer/installers' => array(
-            'pretty_version' => 'v1.12.0',
-            'version' => '1.12.0.0',
-            'reference' => 'd20a64ed3c94748397ff5973488761b22f6d3f19',
+            'pretty_version' => 'v2.4.0',
+            'version' => '2.4.0.0',
+            'reference' => 'd4ed731e9e1a7c13de31273d536a718f3dffcb16',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/./installers',
             'aliases' => array(),
@@ -92,9 +92,9 @@
             'dev_requirement' => false,
         ),
         'rosell-dk/webp-convert' => array(
-            'pretty_version' => '2.9.6',
-            'version' => '2.9.6.0',
-            'reference' => 'e4e7b58d6e25e6b98b6b97f4890cd2ebcdeb5a4e',
+            'pretty_version' => '2.9.8',
+            'version' => '2.9.8.0',
+            'reference' => 'fba1c584a7d107c0c5897f0d2de8dec6d3803937',
             'type' => 'library',
             'install_path' => __DIR__ . '/../rosell-dk/webp-convert',
             'aliases' => array(),
@@ -112,23 +112,11 @@
         'rosell-dk/webp-express' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'e849e57891da4e52624a8b5347a0a31762647e27',
+            'reference' => 'c464d8158ae7d6fcdbd64e720702f7bac30a5a0f',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
             'dev_requirement' => false,
-        ),
-        'roundcube/plugin-installer' => array(
-            'dev_requirement' => false,
-            'replaced' => array(
-                0 => '*',
-            ),
-        ),
-        'shama/baton' => array(
-            'dev_requirement' => false,
-            'replaced' => array(
-                0 => '*',
-            ),
         ),
     ),
 );
